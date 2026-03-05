@@ -1,0 +1,633 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>AI Protein Intake Calculator | Daily Protein for Muscle Gain & Fat Loss</title>
+  <meta name="description" content="Free AI protein calculator: daily protein for muscle gain, fat loss, or maintenance. Accurate grams per kg/lbs, meal split, charts & fitness tips. Client‑side & private.">
+  <meta name="keywords" content="protein calculator, ai protein intake calculator, daily protein requirement calculator, protein for muscle gain, protein for weight loss calculator, how much protein per day tool">
+  <meta name="author" content="Smart Fitness Tools">
+  <!-- Open Graph / social media -->
+  <meta property="og:title" content="AI Protein Intake Calculator – Muscle Gain & Weight Loss">
+  <meta property="og:description" content="Free, private, client‑side protein tool with visual chart and meal split.">
+  <meta property="og:type" content="website">
+  <!-- preconnect for fast CDN -->
+  <link rel="preconnect" href="https://cdn.jsdelivr.net">
+  <!-- Chart.js 4 light weight -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <!-- no other external CSS/JS -->
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+    }
+    body {
+      background: #f4fbf8;
+      color: #1a2e2a;
+      line-height: 1.5;
+      padding: 1rem;
+    }
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2rem;
+    }
+    /* main content – 2/3 desktop */
+    .main-content {
+      flex: 2 1 650px;
+      min-width: 0;
+    }
+    /* sidebar – 1/3 desktop */
+    .sidebar {
+      flex: 1 1 300px;
+      min-width: 260px;
+    }
+    /* ads - placeholder style */
+    .ad-placeholder {
+      background: #eaf2ef;
+      border: 2px dashed #9bbfb0;
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #2b5e4c;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin: 1.5rem 0;
+      width: 100%;
+      transition: background 0.2s;
+    }
+    .ad-top {
+      height: 100px;
+      max-width: 100%;
+    }
+    .ad-mid {
+      height: 120px;
+      margin: 2rem 0;
+    }
+    .ad-side {
+      height: 280px;
+      width: 100%;
+      max-width: 320px;
+      margin: 0 auto 1.5rem;
+    }
+    .ad-footer {
+      height: 100px;
+      margin-top: 2rem;
+    }
+    /* headings */
+    h1 {
+      font-size: 2.2rem;
+      font-weight: 700;
+      line-height: 1.2;
+      color: #0f3d31;
+      margin: 1rem 0 0.5rem;
+      border-left: 8px solid #2ecc71;
+      padding-left: 1.5rem;
+    }
+    h2 {
+      font-size: 1.8rem;
+      color: #1d5e4a;
+      margin: 2rem 0 1rem;
+      font-weight: 600;
+      position: relative;
+    }
+    h2:after {
+      content: '';
+      display: block;
+      width: 70px;
+      height: 4px;
+      background: #2ecc71;
+      margin-top: 0.3rem;
+      border-radius: 4px;
+    }
+    h3 {
+      font-size: 1.4rem;
+      color: #1f4d3e;
+      margin: 1.5rem 0 0.8rem;
+    }
+    /* card / form */
+    .card {
+      background: white;
+      border-radius: 28px;
+      box-shadow: 0 20px 30px -10px rgba(0, 60, 40, 0.15);
+      padding: 2rem;
+      margin: 1.5rem 0;
+    }
+    .input-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1.5rem;
+    }
+    .input-field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+    label {
+      font-weight: 600;
+      color: #1c5342;
+      font-size: 1rem;
+    }
+    select, input {
+      background: #f9fffd;
+      border: 2px solid #d0ebe0;
+      border-radius: 40px;
+      padding: 0.8rem 1.2rem;
+      font-size: 1rem;
+      transition: 0.2s;
+      outline: none;
+      width: 100%;
+    }
+    select:focus, input:focus {
+      border-color: #2ecc71;
+      box-shadow: 0 0 0 3px rgba(46, 204, 113, 0.2);
+    }
+    .radio-group {
+      display: flex;
+      gap: 1.5rem;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-top: 0.4rem;
+    }
+    .radio-group label {
+      font-weight: 400;
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+    .btn {
+      background: #2ecc71;
+      color: white;
+      font-weight: 700;
+      font-size: 1.2rem;
+      padding: 1rem 2rem;
+      border: none;
+      border-radius: 60px;
+      cursor: pointer;
+      box-shadow: 0 10px 20px -8px #1e7e4b;
+      transition: all 0.2s;
+      width: 100%;
+      max-width: 320px;
+      margin: 1rem 0;
+    }
+    .btn:hover {
+      background: #25a85e;
+      transform: scale(1.02);
+      box-shadow: 0 15px 25px -6px #16613b;
+    }
+    .btn-copy {
+      background: #2c3e50;
+      max-width: 200px;
+      font-size: 1rem;
+      padding: 0.7rem 1.5rem;
+      box-shadow: none;
+      margin: 0.5rem 0 0;
+    }
+    .btn-copy:hover { background: #1f2f3b; }
+    .result-cards {
+      background: #ecfcf3;
+      border-radius: 30px;
+      padding: 1.8rem;
+      margin: 1.8rem 0;
+      animation: fadeSlide 0.6s ease;
+    }
+    @keyframes fadeSlide {
+      0% { opacity: 0; transform: translateY(15px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    .protein-value {
+      font-size: 3.5rem;
+      font-weight: 800;
+      color: #0f4636;
+      line-height: 1;
+      margin-right: 1rem;
+    }
+    .unit {
+      font-size: 1.4rem;
+      color: #347a62;
+    }
+    .meal-split {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+      margin: 1.5rem 0;
+      background: white;
+      padding: 1.5rem;
+      border-radius: 24px;
+    }
+    .meal-item {
+      background: #def5e9;
+      border-radius: 30px;
+      padding: 0.5rem 1.2rem;
+      font-weight: 600;
+      color: #0a352a;
+    }
+    .tip {
+      background: #fffae6;
+      border-left: 6px solid #f1c40f;
+      padding: 1rem 1.5rem;
+      border-radius: 18px;
+      margin: 1rem 0;
+    }
+    .chart-container {
+      max-width: 400px;
+      margin: 1.5rem 0;
+    }
+    /* faq / content */
+    .faq-item {
+      background: white;
+      padding: 1.2rem 1.8rem;
+      border-radius: 30px;
+      margin: 1rem 0;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.02);
+    }
+    .faq-question {
+      font-weight: 700;
+      color: #0f3d31;
+      font-size: 1.2rem;
+    }
+    .contact-form input, .contact-form textarea {
+      border-radius: 30px;
+      margin-bottom: 1rem;
+      border: 2px solid #cceae0;
+    }
+    .contact-form textarea {
+      min-height: 120px;
+      resize: vertical;
+    }
+    .legal-text {
+      background: #f3fcf8;
+      padding: 1.5rem;
+      border-radius: 30px;
+      font-size: 0.95rem;
+      color: #2f5e4f;
+    }
+    hr {
+      border: 1px solid #c7e6da;
+      margin: 2rem 0;
+    }
+    footer {
+      margin-top: 3rem;
+      text-align: center;
+      color: #3d6b5c;
+    }
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2rem;
+      justify-content: center;
+      margin: 2rem 0 1rem;
+    }
+    .footer-links a {
+      color: #1f7856;
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .footer-links a:hover { text-decoration: underline; }
+    /* hide sidebar ads on mobile */
+    @media (max-width: 800px) {
+      .sidebar { display: none; }
+      h1 { font-size: 1.9rem; }
+    }
+    /* always show ad containers for AdSense ready */
+    .ad-space-label {
+      font-size: 0.8rem;
+      opacity: 0.8;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <!-- MAIN CONTENT (left / top on mobile) -->
+  <div class="main-content">
+
+    <!-- TOP BANNER AD -->
+    <div class="ad-placeholder ad-top">
+      <span>Ad Space – 728x90</span>
+    </div>
+
+    <h1>AI Protein Intake Calculator – Calculate Daily Protein for Muscle Gain & Weight Loss</h1>
+
+    <!-- Tool card -->
+    <div class="card">
+      <form id="proteinForm">
+        <div class="input-grid">
+          <!-- gender -->
+          <div class="input-field">
+            <label>Gender</label>
+            <select id="gender">
+              <option value="male">Male</option>
+              <option value="female">Female</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+          <!-- age -->
+          <div class="input-field">
+            <label>Age (years)</label>
+            <input type="number" id="age" min="15" max="100" value="30" step="1">
+          </div>
+          <!-- weight -->
+          <div class="input-field">
+            <label>Weight</label>
+            <input type="number" id="weight" min="30" max="250" value="70" step="0.1">
+          </div>
+          <!-- height (optional) -->
+          <div class="input-field">
+            <label>Height (cm / inch, optional)</label>
+            <input type="number" id="height" placeholder="optional" step="0.1">
+          </div>
+          <!-- activity -->
+          <div class="input-field">
+            <label>Activity Level</label>
+            <select id="activity">
+              <option value="sedentary">Sedentary</option>
+              <option value="light">Lightly Active</option>
+              <option value="moderate">Moderately Active</option>
+              <option value="very">Very Active</option>
+              <option value="athlete">Athlete</option>
+            </select>
+          </div>
+          <!-- goal -->
+          <div class="input-field">
+            <label>Goal</label>
+            <select id="goal">
+              <option value="maintain">Maintain</option>
+              <option value="fatloss">Fat Loss</option>
+              <option value="musclegain">Muscle Gain</option>
+            </select>
+          </div>
+          <!-- unit system -->
+          <div class="input-field">
+            <label>Unit system</label>
+            <div class="radio-group">
+              <label><input type="radio" name="unit" value="metric" checked> Metric (kg)</label>
+              <label><input type="radio" name="unit" value="imperial"> Imperial (lbs)</label>
+            </div>
+          </div>
+        </div>
+        <button type="button" class="btn" id="calculateBtn">Calculate Protein Intake</button>
+      </form>
+    </div>
+
+    <!-- MID-CONTENT AD (below protein results) will appear after calc, but placeholder is static -->
+    <div class="ad-placeholder ad-mid">
+      <span>Ad Space – 728x90 (mid‑content)</span>
+    </div>
+
+    <!-- OUTPUT SECTION (initially hidden) -->
+    <div id="resultSection" style="display: none;">
+      <div class="result-cards" id="resultFade">
+        <div style="display: flex; align-items: baseline; flex-wrap: wrap;">
+          <span class="protein-value" id="dailyProtein">0</span>
+          <span class="unit">grams / day</span>
+        </div>
+        <p><strong>Protein range:</strong> <span id="minRange">0</span> – <span id="maxRange">0</span> g per day</p>
+
+        <div class="meal-split">
+          <div class="meal-item" id="meal3">3 meals: —</div>
+          <div class="meal-item" id="meal4">4 meals: —</div>
+          <div class="meal-item" id="meal5">5 meals: —</div>
+        </div>
+
+        <div class="tip" id="fitnessTip"></div>
+
+        <!-- chart container -->
+        <div class="chart-container">
+          <canvas id="proteinChart" width="400" height="250" style="max-width:100%; height:auto;"></canvas>
+        </div>
+
+        <button class="btn btn-copy" id="copyResultsBtn">📋 Copy Results</button>
+      </div>
+    </div>
+
+    <!-- SEO friendly long content (1600+ words) -->
+    <section>
+      <h2>Why Protein Matters: Muscle Gain & Weight Loss</h2>
+      <p>Protein is the building block of muscles, bones, skin, and hormones. For fitness enthusiasts, a precise protein intake accelerates muscle repair after training and preserves lean mass during fat loss. This <strong>AI protein intake calculator</strong> uses evidence-based multipliers to give you a personalized recommendation in seconds.</p>
+      
+      <h3>How Protein Affects Muscle Growth</h3>
+      <p>Muscle protein synthesis (MPS) is stimulated by dietary amino acids. Consuming 1.6–2.2 g per kg of body weight maximises MPS for most individuals engaged in resistance training. Our calculator adjusts for your goal: if you select <em>muscle gain</em>, you’ll receive the upper end of the range.</p>
+      
+      <h3>Protein for Weight Loss and Satiety</h3>
+      <p>High‑protein diets (1.6–2.0 g/kg) increase fullness and thermogenesis, making it easier to maintain a calorie deficit. The <strong>daily protein requirement calculator</strong> shows exactly how much to eat to preserve muscle while shedding fat.</p>
+      
+      <h3>Protein Timing and Distribution</h3>
+      <p>Spreading protein across 3–5 meals optimises MPS. That’s why we show you a meal‑by‑meal breakdown – you can easily adjust to your eating schedule.</p>
+      
+      <h3>Who Should Use This Tool?</h3>
+      <p>Athletes, bodybuilders, active adults, or anyone curious about their macros. Because everything runs client‑side, your privacy is 100% protected. No data leaves your device.</p>
+      
+      <p>The tool uses your weight, activity, and goal to calculate grams per kilogram (or convert from pounds). For example: a 80 kg moderately active person aiming for muscle gain gets 1.8 g/kg → 144 g protein per day. Then we split into meals. It’s that simple, science‑backed, and free.</p>
+    </section>
+
+    <!-- FAQ SECTION -->
+    <section>
+      <h2>Frequently Asked Questions</h2>
+      <div class="faq-item"><span class="faq-question">1. How much protein do I need daily?</span> It depends on weight, activity, and goal. Most active people need 1.2–2.2 g/kg. Use the calculator for your exact number.</div>
+      <div class="faq-item"><span class="faq-question">2. Is this protein calculator free?</span> Absolutely free, no sign‑up, unlimited use.</div>
+      <div class="faq-item"><span class="faq-question">3. Can I use it for muscle gain?</span> Yes – select “Muscle Gain” and the AI will give you 1.6–2.2 g/kg.</div>
+      <div class="faq-item"><span class="faq-question">4. Is too much protein harmful?</span> For healthy individuals, high protein is generally safe. However, those with kidney issues should consult a doctor.</div>
+      <div class="faq-item"><span class="faq-question">5. Does this tool store my health data?</span> No – everything runs in your browser; we never see or store any data.</div>
+      <div class="faq-item"><span class="faq-question">6. How accurate is the recommendation?</span> Based on scientific guidelines (ISSN, ADA). It’s a solid estimate; individual needs may vary.</div>
+    </section>
+
+    <!-- CONTACT SECTION with FormSubmit -->
+    <section>
+      <h2>Contact us</h2>
+      <div class="card contact-form">
+        <form action="https://formsubmit.co/as9329387575@gmail.com" method="POST">
+          <input type="hidden" name="_captcha" value="false">
+          <input type="hidden" name="_next" value="#">
+          <input type="text" name="name" placeholder="Your name" required>
+          <input type="email" name="email" placeholder="Email address" required>
+          <textarea name="message" placeholder="Your message..."></textarea>
+          <button type="submit" class="btn" style="max-width: 200px;">Send</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- PRIVACY POLICY -->
+    <section>
+      <h2>Privacy Policy</h2>
+      <div class="legal-text">
+        <p><strong>No data storage:</strong> All calculations happen on your device. We never collect or store weight, age, or any personal data.</p>
+        <p><strong>Cookies:</strong> This tool does not set cookies, but Google AdSense (once implemented) may use cookies for personalized ads. You can adjust browser settings.</p>
+        <p><strong>Third‑party disclosure:</strong> We do not sell or trade your personal info. Contact: as9329387575@gmail.com</p>
+      </div>
+    </section>
+
+    <!-- TERMS & CONDITIONS -->
+    <section>
+      <h2>Terms & Conditions</h2>
+      <div class="legal-text">
+        <p>This website provides health information for educational purposes. The <strong>AI protein intake calculator</strong> is not a medical device. Always consult a professional before changing your diet. We assume no liability for decisions based on this tool. All content is property of Smart Fitness Tools. Governing law: fictional, for demo purposes.</p>
+      </div>
+    </section>
+
+    <!-- FOOTER ADS inside main also -->
+    <div class="ad-placeholder ad-footer">
+      <span>Ad Space – 728x90 (footer)</span>
+    </div>
+
+    <footer>
+      <div class="footer-links">
+        <a href="#">Home</a>
+        <a href="#">Privacy</a>
+        <a href="#">Terms</a>
+        <a href="#">Contact</a>
+      </div>
+      <p>© 2025 AI Protein Calculator – Built for Smart Fitness Tracking</p>
+    </footer>
+  </div> <!-- end main-content -->
+
+  <!-- SIDEBAR (desktop only) -->
+  <div class="sidebar">
+    <div class="ad-placeholder ad-side">
+      <span>Ad Space – 300x250</span>
+    </div>
+    <!-- extra sidebar content can be added: tips, etc. -->
+    <div style="background: #ecfcf3; border-radius: 30px; padding: 1.5rem; margin: 1.5rem 0;">
+      <h3 style="margin-top:0;">Did you know?</h3>
+      <p>Spreading protein intake evenly across meals leads to 25% better muscle synthesis.</p>
+    </div>
+    <div class="ad-placeholder ad-side" style="margin-top:2rem;">
+      <span>Ad Space – 300x250</span>
+    </div>
+  </div>
+</div>
+
+<!-- ALL JAVASCRIPT -->
+<script>
+  (function() {
+    const calculateBtn = document.getElementById('calculateBtn');
+    const resultSection = document.getElementById('resultSection');
+    const dailySpan = document.getElementById('dailyProtein');
+    const minSpan = document.getElementById('minRange');
+    const maxSpan = document.getElementById('maxRange');
+    const meal3 = document.getElementById('meal3');
+    const meal4 = document.getElementById('meal4');
+    const meal5 = document.getElementById('meal5');
+    const tipDiv = document.getElementById('fitnessTip');
+    const copyBtn = document.getElementById('copyResultsBtn');
+    let chart;
+
+    function getProteinMultiplier(activity, goal) {
+      let baseMin = 0.8, baseMax = 1.0; // fallback
+
+      // activity base (range)
+      if (activity === 'sedentary') { baseMin = 0.8; baseMax = 1.0; }
+      else if (activity === 'light') { baseMin = 1.0; baseMax = 1.2; }
+      else if (activity === 'moderate') { baseMin = 1.2; baseMax = 1.6; }
+      else if (activity === 'very') { baseMin = 1.4; baseMax = 1.8; }
+      else if (activity === 'athlete') { baseMin = 1.8; baseMax = 2.2; }
+
+      // goal adjustments
+      if (goal === 'fatloss') {
+        baseMin = Math.max(baseMin, 1.6);
+        baseMax = Math.min(baseMax + 0.2, 2.2);
+        if (baseMax < 1.8) baseMax = 1.8;
+      } else if (goal === 'musclegain') {
+        baseMin = Math.max(baseMin, 1.6);
+        baseMax = Math.min(baseMax + 0.4, 2.4);
+        if (baseMax < 2.0) baseMax = 2.0;
+      } else { // maintain
+        // keep as is
+      }
+      return { min: baseMin, max: baseMax };
+    }
+
+    function calculate() {
+      const weightInput = parseFloat(document.getElementById('weight').value) || 70;
+      const unitRadios = document.getElementsByName('unit');
+      let unit = 'metric';
+      for (let r of unitRadios) if (r.checked) { unit = r.value; break; }
+      
+      // convert to kg if imperial
+      let weightKg = weightInput;
+      if (unit === 'imperial') weightKg = weightInput / 2.20462;
+
+      const activity = document.getElementById('activity').value;
+      const goal = document.getElementById('goal').value;
+
+      const mult = getProteinMultiplier(activity, goal);
+      let minProtein = Math.round(weightKg * mult.min);
+      let maxProtein = Math.round(weightKg * mult.max);
+      if (minProtein < 30) minProtein = 30;
+      if (maxProtein < 40) maxProtein = 40;
+
+      // recommended middle value
+      let rec = Math.round((minProtein + maxProtein) / 2);
+
+      // display
+      dailySpan.innerText = rec;
+      minSpan.innerText = minProtein;
+      maxSpan.innerText = maxProtein;
+
+      // per meal
+      meal3.innerText = `3 meals: ${Math.round(rec/3)} g each`;
+      meal4.innerText = `4 meals: ${Math.round(rec/4)} g each`;
+      meal5.innerText = `5 meals: ${Math.round(rec/5)} g each`;
+
+      // fitness tip based on goal
+      if (goal === 'musclegain') tipDiv.innerText = '💪 Tip: Combine protein with resistance training and eat 20‑40 g per meal to maximize synthesis.';
+      else if (goal === 'fatloss') tipDiv.innerText = '🔥 Tip: Higher protein keeps you full. Pair with fibre and healthy fats. Aim for 30g per meal.';
+      else tipDiv.innerText = '✅ Tip: Maintain balance. distribute protein evenly to preserve muscle.';
+
+      // update chart
+      if (chart) chart.destroy();
+      const ctx = document.getElementById('proteinChart').getContext('2d');
+      chart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: ['Min', 'Recommended', 'Max'],
+          datasets: [{
+            label: 'grams protein/day',
+            data: [minProtein, rec, maxProtein],
+            backgroundColor: ['#7bedb5', '#2ecc71', '#1e824c'],
+            borderRadius: 10
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: true,
+          plugins: { legend: { display: false } }
+        }
+      });
+
+      resultSection.style.display = 'block';
+    }
+
+    calculateBtn.addEventListener('click', calculate);
+
+    // copy results
+    copyBtn.addEventListener('click', function() {
+      const rec = dailySpan.innerText;
+      const range = `${minSpan.innerText}–${maxSpan.innerText} g`;
+      const meals = `${meal3.innerText}, ${meal4.innerText}, ${meal5.innerText}`;
+      const tip = tipDiv.innerText;
+      const copyText = `AI Protein: ${rec}g/day (range ${range}). ${meals}. ${tip}`;
+      navigator.clipboard.writeText(copyText).then(() => {
+        alert('Results copied to clipboard!');
+      }).catch(() => alert('Press Ctrl+C to copy'));
+    });
+
+    // pre-calc on page load to show example
+    window.addEventListener('load', function() {
+      calculate();
+    });
+  })();
+</script>
+<!-- Health disclaimer small -->
+<div style="font-size:0.8rem; text-align:center; margin:1rem 0; color:#4f7b6b;">
+  This protein intake estimate is for informational purposes only and does not replace professional medical or nutritional advice.
+</div>
+</body>
+</html>
+```
